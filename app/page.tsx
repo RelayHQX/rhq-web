@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import { RelayLogo } from "@/components/relay-logo";
 import { LinkCard, type LinkItem } from "@/components/link-card";
+import {
+  HomeStatusBadge,
+  HomeStatusBadgeFallback,
+} from "@/components/home-status-badge";
 
 import {
   Github01Icon,
@@ -54,6 +59,10 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <Suspense fallback={<HomeStatusBadgeFallback />}>
+        <HomeStatusBadge />
+      </Suspense>
     </main>
   );
 }

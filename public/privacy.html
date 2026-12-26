@@ -992,7 +992,7 @@ hr {
 		<div class="page-body">
 			<p id="419ece28-b75d-8017-a138-fe961a2fc99b" class="" dir="auto"><strong>Effective Date:</strong> 14
 				November 2026</p>
-			<p id="419ece28-b75d-80b9-8470-d95d224c006b" class="" dir="auto"><strong>Last Updated:</strong> 14 November
+			<p id="419ece28-b75d-80b9-8470-d95d224c006b" class="" dir="auto"><strong>Last Updated:</strong> 26 December
 				2026</p>
 			<p id="419ece28-b75d-809e-a30f-c39c65c19d79" class="" dir="auto"><strong>Version:</strong> 1.0</p>
 			<hr id="419ece28-b75d-8008-ab32-ebf5fb949830" dir="auto" />
@@ -1205,14 +1205,14 @@ hr {
 				may also disclose information independently of Relay Mail.</p>
 			<p id="419ece28-b75d-8017-b92d-cf92517ae0b2" class="" dir="auto">Where remote-content privacy controls are
 				available, their operation and limitations will be explained within the product.</p>
-			<h2 id="419ece28-b75d-8002-bb8f-c9e454102d43" class="" dir="auto">5. Google Services and Third-Party
-				Integration</h2>
-			<p id="419ece28-b75d-8003-8fff-e290162ceabc" class="" dir="auto">Relay Mail uses Google OAuth and authorised
-				Google APIs to connect your Gmail account.</p>
+			<h2 id="419ece28-b75d-8002-bb8f-c9e454102d43" class="" dir="auto">5. Google Services and Gmail API Data</h2>
+			<p id="419ece28-b75d-8003-8fff-e290162ceabc" class="" dir="auto">Relay Mail integrates with Google OAuth and
+				Google Gmail APIs to provide email management functionality. When you connect your Google account, Relay
+				accesses Gmail data strictly according to the permissions you explicitly grant through Google&#x27;s
+				OAuth authorisation process.</p>
 			<p id="419ece28-b75d-805e-9d1a-c8c16a789540" class="" dir="auto">Google remains an independent third-party
-				service provider.</p>
-			<p id="419ece28-b75d-8056-9c52-c95fd5ce2232" class="" dir="auto">Your use of Google services is subject to
-				Google&#x27;s applicable terms and policies:</p>
+				service provider, and your use of Google services is subject to Google&#x27;s applicable terms and
+				policies:</p>
 			<ul id="419ece28-b75d-8017-8800-d47f6f1da886" class="bulleted-list" dir="auto">
 				<li style="list-style-type:disc"><a href="https://policies.google.com/terms?hl=en-in">Google Terms of
 						Service</a></li>
@@ -1231,43 +1231,75 @@ hr {
 				<li style="list-style-type:disc"><a href="https://developers.google.com/terms">Google APIs Terms of
 						Service</a></li>
 			</ul>
-			<h3 id="419ece28-b75d-80d7-a345-e784ce06ac8d" class="" dir="auto">5.1 Google Data Usage</h3>
-			<p id="419ece28-b75d-8054-9230-fbc066d1fedd" class="" dir="auto">We use information obtained through Google
-				APIs only to provide the functionality you authorise.</p>
-			<p id="419ece28-b75d-808a-a6e4-cf851b5fa3ba" class="" dir="auto">In particular:</p>
+			<h3 id="419ece28-b75d-80d7-a345-e784ce06ac8d" class="" dir="auto">5.1 Information Accessed</h3>
+			<p id="419ece28-b75d-8054-9230-fbc066d1fedd" class="" dir="auto">Depending on the permissions you grant,
+				Relay may access:</p>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Email messages and message content.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Attachments.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Sender and recipient information.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Message metadata and labels.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Supported Gmail settings.</li>
+			</ul>
+			<h3 class="" dir="auto">5.2 Purpose of Access</h3>
+			<p class="" dir="auto">This information is used exclusively to provide Relay&#x27;s email functionality,
+				including:</p>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Synchronising inboxes and displaying messages.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Composing and sending emails.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Organising messages and managing labels.</li>
+			</ul>
+			<ul class="bulleted-list" dir="auto">
+				<li style="list-style-type:disc">Performing user-requested email operations.</li>
+			</ul>
+			<h3 class="" dir="auto">5.3 Email Deletion</h3>
+			<p class="" dir="auto">Relay allows you to move emails to Trash and, where supported, permanently delete
+				selected emails from Gmail. Permanent deletion is an irreversible operation and is performed only
+				following your explicit confirmation.</p>
+			<h3 class="" dir="auto">5.4 Storage and Processing</h3>
+			<p class="" dir="auto">Relay uses local device storage to cache email metadata for performance and offline
+				functionality. Email content is not persistently stored in Relay&#x27;s backend systems.</p>
+			<p class="" dir="auto">Data may be temporarily processed or transmitted through Relay&#x27;s infrastructure
+				where required to provide the service. Authentication credentials are protected using appropriate
+				encryption and security controls.</p>
+			<h3 id="419ece28-b75d-80a7-a768-f551335034a8" class="" dir="auto">5.5 Data Sharing and Limited Use</h3>
+			<p id="419ece28-b75d-808a-a6e4-cf851b5fa3ba" class="" dir="auto">Relay adheres to the <strong>Google API
+					Services User Data Policy, including its Limited Use requirements</strong>, and applicable Google
+				Workspace developer policies:</p>
 			<ul id="419ece28-b75d-80ef-9391-e2a5b1c243b4" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We do not sell Google user data.</li>
+				<li style="list-style-type:disc">Relay does not sell Google user data.</li>
 			</ul>
 			<ul id="419ece28-b75d-8096-b51c-c577aedb4ef9" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We do not use Google data for advertising.</li>
+				<li style="list-style-type:disc">Relay does not use Gmail content for advertising.</li>
 			</ul>
 			<ul id="419ece28-b75d-802f-b921-e7752a009384" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We do not send email contents or Google account data to external AI
-					providers.</li>
-			</ul>
-			<ul id="419ece28-b75d-807c-80a6-f7a43c508697" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We do not use Google user data to train general-purpose AI models.</li>
+				<li style="list-style-type:disc">Relay does not send email contents or Google account data to external AI
+					providers, or use Google user data to train or improve artificial intelligence models.</li>
 			</ul>
 			<ul id="419ece28-b75d-80c1-bdce-e80da5ca65d1" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We restrict access to authorised operational purposes.</li>
+				<li style="list-style-type:disc">Access to Google user data is limited to providing or improving
+					user-facing email functionality, security, and support, and is never used for unrelated commercial
+					purposes.</li>
 			</ul>
-			<ul id="419ece28-b75d-8009-a71d-f44771aa45c8" class="bulleted-list" dir="auto">
-				<li style="list-style-type:disc">We request permissions necessary for the features we provide.</li>
-			</ul>
-			<h3 id="419ece28-b75d-80de-a4d3-cbbc9780e0c0" class="" dir="auto">5.2 Disconnecting Google</h3>
+			<h3 id="419ece28-b75d-80de-a4d3-cbbc9780e0c0" class="" dir="auto">5.6 Revoking Access and Deleting Data</h3>
 			<p id="419ece28-b75d-8094-b2c4-dd8532c27f86" class="" dir="auto">You may disconnect your Google account or
-				revoke Relay Mail&#x27;s access at any time.</p>
-			<p id="419ece28-b75d-80bc-997f-f12e5278e268" class="" dir="auto">After access is revoked or expires, Relay
-				Mail can no longer use that authorisation to access the relevant Google services.</p>
+				revoke Relay&#x27;s Google authorisation at any time. Once access is revoked or expires, Relay can no
+				longer access the relevant Google services.</p>
 			<p id="419ece28-b75d-8085-955d-fbcd4d3e6bd0" class="" dir="auto">You can also manage connected applications
-				through your <a href="https://myaccount.google.com/permissions">Google Account security settings</a>.
-			</p>
-			<h3 id="419ece28-b75d-80a7-a768-f551335034a8" class="" dir="auto">5.3 Google API Limited Use</h3>
-			<p id="419ece28-b75d-80a3-a650-c8c50b81d2fc" class="" dir="auto">Our use and transfer of information
-				received from Google APIs adheres to the <strong>Google API Services User Data Policy, including its
-					Limited Use requirements</strong>, and applicable Google Workspace developer policies.</p>
-			<p id="419ece28-b75d-802e-a9cd-e36dd8e05442" class="" dir="auto">We do not permit the use of Google user
-				data for unrelated commercial purposes.</p>
+				through your <a href="https://myaccount.google.com/permissions">Google Account security settings</a>, and
+				request deletion of associated data retained by Relay at any time.</p>
 			<h2 id="419ece28-b75d-80cd-aac7-f502fbef948b" class="" dir="auto">6. How We Use Your Information</h2>
 			<p id="419ece28-b75d-808e-802d-f284f9139648" class="" dir="auto">We use collected information only where
 				necessary to:</p>
