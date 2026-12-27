@@ -24,7 +24,7 @@ export default function StatusPage() {
     <main className="min-h-screen w-full bg-black text-white selection:bg-white/20 selection:text-white">
       <Navbar title="Status" />
 
-      <div className="max-w-3xl mx-auto px-6 pt-24 pb-28 sm:px-8 sm:pt-28 sm:pb-32">
+      <div className="max-w-4xl mx-auto px-6 pt-24 pb-28 sm:px-8 sm:pt-28 sm:pb-32">
         <header className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             System Status

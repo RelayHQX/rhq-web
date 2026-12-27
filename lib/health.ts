@@ -4,13 +4,26 @@ export interface DatabaseHealth {
 }
 
 export interface WorkerHealth {
+  name?: string;
+  status?: string;
   schedulerActive: boolean;
   isProcessing: boolean;
-  pollIntervalMs: number;
-  batchSize: number;
-  concurrency: number;
-  maxAttempts: number;
+  pollIntervalMs?: number;
+  batchSize?: number;
+  batchDelayMs?: number;
+  concurrency?: number;
+  maxAttempts?: number;
+  cronExpression?: string;
+  timeZone?: string;
+  nextRunAt?: string | null;
+  inactivityThresholdDays?: number;
+  renewalThresholdMs?: number;
+  pubSubConfigured?: boolean;
   lastRunAt: string | null;
+  lastSuccessAt?: string | null;
+  lastErrorAt?: string | null;
+  lastError?: string | null;
+  lastRunDurationMs?: number | null;
   lastRunResult: unknown;
 }
 
@@ -115,13 +128,33 @@ export function formatUptime(totalSeconds: number): string {
 export function formatInterval(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "—";
   if (ms < 1000) return `${ms}ms`;
+
   const seconds = ms / 1000;
-  if (seconds < 60) return Number.isInteger(seconds) ? `${seconds}s` : `${seconds.toFixed(1)}s`;
+  if (seconds < 60) {
+    return Number.isInteger(seconds) ? `${seconds}s` : `${seconds.toFixed(1)}s`;
+  }
+
   const minutes = seconds / 60;
-  return Number.isInteger(minutes) ? `${minutes}m` : `${minutes.toFixed(1)}m`;
+  if (minutes < 60) {
+    return Number.isInteger(minutes) ? `${minutes}m` : `${minutes.toFixed(1)}m`;
+  }
+
+  const hours = minutes / 60;
+  if (hours < 24) {
+    return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+  }
+
+  const days = hours / 24;
+  return Number.isInteger(days) ? `${days}d` : `${days.toFixed(1)}d`;
 }
 
-export function formatTimestamp(iso: string | null): string {
+export function formatDurationMs(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms)) return "—";
+  if (ms < 1000) return `${ms.toFixed(0)} ms`;
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+export function formatTimestamp(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
