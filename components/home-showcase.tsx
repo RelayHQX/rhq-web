@@ -234,6 +234,24 @@ export function HomeShowcase() {
               </button>
             </div>
 
+            <div className="pt-1">
+              <a
+                href="https://www.producthunt.com/products/relay-mail?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-relay-mail"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block transition-opacity hover:opacity-90"
+              >
+                <Image
+                  unoptimized
+                  alt="Relay Mail - Email in your flow | Product Hunt"
+                  width={250}
+                  height={54}
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1392076&theme=dark&t=1798646083497"
+                  className="h-11 w-auto"
+                />
+              </a>
+            </div>
+
             {/* Expandable Tester Form */}
             {showTesterForm && (
               <div
