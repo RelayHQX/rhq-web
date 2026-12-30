@@ -18,9 +18,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Relay Mail — Blazing Fast, Keyboard-Driven Email Client",
+  title: "Relay Mail — Email in your flow",
   description:
-    "Relay is the minimal, ultra-fast email client engineered for focus, privacy, and modern workflows. Powered by RelayHQ.",
+    "Relay is the minimal, clean & fast email client engineered for focus, privacy, and modern workflows. Powered by RelayHQ.",
   icons: {
     icon: "/relay-hq.png",
   },
