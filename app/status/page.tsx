@@ -6,6 +6,7 @@ import {
   StatusDashboard,
   StatusSkeleton,
 } from "@/components/status-dashboard";
+import { StatusAccountCheck } from "@/components/status-account-check";
 import { fetchServerHealth } from "@/lib/health";
 
 export const metadata: Metadata = {
@@ -40,6 +41,8 @@ export default function StatusPage() {
         <Suspense fallback={<StatusSkeleton />}>
           <StatusLoader />
         </Suspense>
+
+        <StatusAccountCheck />
       </div>
     </main>
   );
