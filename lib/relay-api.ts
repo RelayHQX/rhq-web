@@ -11,6 +11,13 @@ export const RELAY_API_BASE =
   process.env.NEXT_PUBLIC_RELAY_API_URL?.trim() ||
   "https://api.relaymail.online";
 
+export const RESERVED_BADGE_SLUGS = new Set([
+  "staff",
+  "relay_staff",
+  "relay_team",
+  "verified",
+]);
+
 export interface GoogleAccountInfo {
   id: string;
   googleEmail: string;
@@ -68,6 +75,65 @@ export interface StaffStatsResponse {
     timestamp?: string;
     [key: string]: unknown;
   };
+  [key: string]: unknown;
+}
+
+export interface BadgeDefinition {
+  id: string | null;
+  slug: string;
+  name: string;
+  description?: string | null;
+  color?: string | null;
+  icon?: string | null;
+  image?: boolean;
+  iconUrl?: string | null;
+  kind?: string;
+  displayOrder?: number;
+  isSystem?: boolean;
+  isActive?: boolean;
+  holderCount?: number | string;
+  holdersCount?: number | string;
+  userCount?: number | string;
+  usersCount?: number | string;
+  assignedCount?: number | string;
+  totalHolders?: number | string;
+  count?: number | string;
+  _count?: { users?: number | string; holders?: number | string };
+  metadata?: Record<string, unknown> | null;
+  updatedAt?: string;
+}
+
+export interface BadgeCreatePayload {
+  slug: string;
+  name: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+  image?: boolean;
+  iconUrl?: string;
+  displayOrder?: number;
+  isActive?: boolean;
+}
+
+export interface BadgeHolderUser {
+  id: string;
+  email: string;
+  username?: string;
+  displayName?: string | null;
+  avatarUrl?: string | null;
+  isVerified?: boolean;
+  isStaff?: boolean;
+  badges?: string[];
+  googleEmail?: string | null;
+}
+
+export interface UserBadgeLookupResult {
+  user?: BadgeHolderUser;
+  id?: string;
+  email?: string;
+  displayName?: string | null;
+  badges?: string[];
+  badgeDetails?: BadgeDefinition[];
   [key: string]: unknown;
 }
 
@@ -313,4 +379,273 @@ export function cleanupStaffSessions(
   return relayFetch<Record<string, unknown>>(`/staff/sessions/cleanup${query}`, {
     method: "DELETE",
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Staff-Only Badges & Early Supporter APIs                                   */
+/* -------------------------------------------------------------------------- */
+
+function toFiniteNumber(val: unknown): number | undefined {
+  if (typeof val === "number" && Number.isFinite(val)) return val;
+  if (typeof val === "string" && val.trim() !== "") {
+    const parsed = Number(val);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return undefined;
+}
+
+export function resolveBadgeHolderCount(badge: BadgeDefinition): number | undefined {
+  const candidates = [
+    badge.holderCount,
+    badge.holdersCount,
+    badge.userCount,
+    badge.usersCount,
+    badge.assignedCount,
+    badge.totalHolders,
+    badge.count,
+    badge._count?.users,
+    badge._count?.holders,
+  ];
+  for (const val of candidates) {
+    const num = toFiniteNumber(val);
+    if (num !== undefined) {
+      return num;
+    }
+  }
+  return undefined;
+}
+
+function extractPaginationMeta(
+  obj: Record<string, unknown>,
+  fallbackCount: number,
+  page: number,
+  limit: number
+): { total: number; totalPages: number; hasMore: boolean } {
+  const pagination = obj.pagination as Record<string, unknown> | undefined;
+  const meta = obj.meta as Record<string, unknown> | undefined;
+
+  const totalCandidates = [
+    obj.total,
+    obj.totalUsers,
+    obj.totalBadges,
+    obj.totalCount,
+    obj.count,
+    pagination?.total,
+    meta?.total,
+  ];
+
+  let total: number | undefined;
+  for (const val of totalCandidates) {
+    const num = toFiniteNumber(val);
+    if (num !== undefined) {
+      total = num;
+      break;
+    }
+  }
+
+  const resolvedTotal = total ?? fallbackCount;
+  const totalPages =
+    toFiniteNumber(pagination?.totalPages ?? meta?.totalPages ?? obj.totalPages) ??
+    Math.max(1, Math.ceil(resolvedTotal / Math.max(1, limit)));
+
+  const hasMoreFlag =
+    typeof obj.hasMore === "boolean"
+      ? obj.hasMore
+      : typeof pagination?.hasMore === "boolean"
+        ? pagination.hasMore
+        : page < totalPages || (total === undefined && fallbackCount >= limit);
+
+  return { total: resolvedTotal, totalPages, hasMore: hasMoreFlag };
+}
+
+export async function fetchStaffBadges(options?: {
+  page?: number;
+  limit?: number;
+  includeInactive?: boolean;
+  search?: string;
+}): Promise<{
+  badges: BadgeDefinition[];
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+}> {
+  const page = options?.page ?? 1;
+  const limit = options?.limit ?? 10;
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (options?.includeInactive) params.set("includeInactive", "true");
+  if (options?.search) params.set("search", options.search);
+
+  const data = await relayFetch<
+    | BadgeDefinition[]
+    | {
+        badges?: BadgeDefinition[];
+        items?: BadgeDefinition[];
+        data?: BadgeDefinition[];
+        total?: number | string;
+        holderCounts?: Record<string, number | string>;
+      }
+  >(`/staff/badges?${params.toString()}`);
+
+  const rawList = Array.isArray(data)
+    ? data
+    : (data.badges ?? data.items ?? data.data ?? []);
+  const holderCountsMap =
+    !Array.isArray(data) && data.holderCounts ? data.holderCounts : undefined;
+
+  const normalized = rawList.map((badge) => {
+    const fromMap = toFiniteNumber(holderCountsMap?.[badge.slug]);
+    const resolved = fromMap ?? resolveBadgeHolderCount(badge);
+    return {
+      ...badge,
+      holderCount: resolved,
+    };
+  });
+
+  if (Array.isArray(data)) {
+    return {
+      badges: normalized,
+      total: normalized.length,
+      totalPages: 1,
+      hasMore: normalized.length >= limit,
+    };
+  }
+
+  const meta = extractPaginationMeta(
+    data as Record<string, unknown>,
+    normalized.length,
+    page,
+    limit
+  );
+
+  return {
+    badges: normalized,
+    total: meta.total,
+    totalPages: meta.totalPages,
+    hasMore: meta.hasMore,
+  };
+}
+
+export function createStaffBadge(
+  payload: BadgeCreatePayload
+): Promise<BadgeDefinition | { badge: BadgeDefinition }> {
+  return relayFetch<BadgeDefinition | { badge: BadgeDefinition }>(
+    "/staff/badges",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function updateStaffBadge(
+  slugOrId: string,
+  payload: Partial<BadgeCreatePayload>
+): Promise<BadgeDefinition | { badge: BadgeDefinition }> {
+  return relayFetch<BadgeDefinition | { badge: BadgeDefinition }>(
+    `/staff/badges/${encodeURIComponent(slugOrId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function deleteStaffBadge(
+  slugOrId: string,
+  removeFromUsers = true
+): Promise<Record<string, unknown>> {
+  const query = removeFromUsers ? "" : "?removeFromUsers=false";
+  return relayFetch<Record<string, unknown>>(
+    `/staff/badges/${encodeURIComponent(slugOrId)}${query}`,
+    { method: "DELETE" }
+  );
+}
+
+export async function fetchBadgeHolders(
+  slugOrId: string,
+  page = 1,
+  limit = 10
+): Promise<{
+  users: BadgeHolderUser[];
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+}> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  const data = await relayFetch<
+    | BadgeHolderUser[]
+    | {
+        users?: BadgeHolderUser[];
+        items?: BadgeHolderUser[];
+        data?: BadgeHolderUser[];
+        total?: number | string;
+      }
+  >(`/staff/badges/${encodeURIComponent(slugOrId)}/users?${params.toString()}`);
+
+  if (Array.isArray(data)) {
+    return {
+      users: data,
+      total: data.length,
+      totalPages: 1,
+      hasMore: data.length >= limit,
+    };
+  }
+
+  const users = data.users ?? data.items ?? data.data ?? [];
+  const meta = extractPaginationMeta(
+    data as Record<string, unknown>,
+    users.length,
+    page,
+    limit
+  );
+  return {
+    users,
+    total: meta.total,
+    totalPages: meta.totalPages,
+    hasMore: meta.hasMore,
+  };
+}
+
+export function assignBadgeUsers(
+  slugOrId: string,
+  payload: { emails?: string[]; userIds?: string[] }
+): Promise<Record<string, unknown>> {
+  return relayFetch<Record<string, unknown>>(
+    `/staff/badges/${encodeURIComponent(slugOrId)}/assign`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function revokeBadgeUsers(
+  slugOrId: string,
+  payload: { emails?: string[]; userIds?: string[] }
+): Promise<Record<string, unknown>> {
+  return relayFetch<Record<string, unknown>>(
+    `/staff/badges/${encodeURIComponent(slugOrId)}/revoke`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function lookupUserBadges(params: {
+  email?: string;
+  userId?: string;
+}): Promise<UserBadgeLookupResult> {
+  const query = new URLSearchParams();
+  if (params.email?.trim()) query.set("email", params.email.trim());
+  if (params.userId?.trim()) query.set("userId", params.userId.trim());
+  return relayFetch<UserBadgeLookupResult>(
+    `/staff/badges/user/lookup?${query.toString()}`
+  );
 }
